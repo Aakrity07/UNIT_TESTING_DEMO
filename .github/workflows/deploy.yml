@@ -13,40 +13,45 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
 
     steps:
+      # 1. Download source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      # 3. Install dependencies using CMD
       - name: Install dependencies
-        shell: powershell
-        run: npm.cmd ci
+        shell: cmd
+        run: npm ci
 
+      # 4. Build application using CMD
       - name: Build application
-        shell: powershell
+        shell: cmd
         run: npm run build
 
+      # 5. Deploy to IIS using CMD
       - name: Deploy to IIS
-        shell: powershell
+        shell: cmd
         run: |
-          $source = Join-Path $env:GITHUB_WORKSPACE "dist"
-          $destination = "C:\inetpub\NodeExpressDemo"
+          if not exist "%GITHUB_WORKSPACE%\dist" (
+              echo Build folder not found!
+              exit /b 1
+          )
 
-          if (!(Test-Path $source)) {
-              throw "Build folder not found!"
-          }
+          if not exist "C:\inetpub\NodeExpressDemo" (
+              echo IIS deployment folder not found!
+              exit /b 1
+          )
 
-          if (!(Test-Path $destination)) {
-              throw "IIS deployment folder not found!"
-          }
+          robocopy "%GITHUB_WORKSPACE%\dist" "C:\inetpub\NodeExpressDemo" /MIR /R:2 /W:5
 
-          robocopy $source $destination /MIR /R:2 /W:5
+          if errorlevel 8 (
+              echo Deployment failed!
+              exit /b 1
+          )
 
-          if ($LASTEXITCODE -ge 8) {
-              throw "Deployment failed. Robocopy exit code: $LASTEXITCODE"
-          }
-
-          Write-Host "Deployment completed successfully!"
+          echo Deployment completed successfully!
