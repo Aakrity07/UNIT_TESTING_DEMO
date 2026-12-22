@@ -1,0 +1,70 @@
+    <!-- 
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Node Express IIS Demo</title>
+    </head>
+    <body>
+
+        <h1>My First IIS Deployment</h1>
+
+        <button onclick="getMessage()">Get Message</button>
+        <button onclick="getSum()">Calculate Sum</button>
+
+        <h3 id="result">Result will appear here</h3>
+
+        <script>
+            async function getMessage() {
+                const response = await fetch("http://localhost:8000/api/home");
+                const data = await response.json();
+
+                document.getElementById("result").innerText = data.message;
+            }
+
+            async function getSum() {
+                const response = await fetch("http://localhost:8000/api/getSum/10/20");
+                const data = await response.json();
+
+                document.getElementById("result").innerText = "Sum: " + data.ans;
+            }
+        </script>
+
+    </body>
+    </html> -->
+
+
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Node Express IIS Demo</title>
+    </head>
+    <body>
+
+        <h1>My First IIS Deployment</h1>
+
+        <button onclick="getMessage()">Get Message</button>
+        <button onclick="getSum()">Calculate Sum</button>
+
+        <h3 id="result">Result will appear here</h3>
+
+        <script>
+            async function getMessage() {
+                const response = await fetch("/api/home");
+                const data = await response.json();
+
+                document.getElementById("result").innerText =
+                    data.message;
+            }
+
+            async function getSum() {
+                const response = await fetch("/api/getSum/10/20");
+                const data = await response.json();
+
+                document.getElementById("result").innerText =
+                    "Sum: " + data.ans;
+            }
+        </script>
+
+    </body>
+    </html>
