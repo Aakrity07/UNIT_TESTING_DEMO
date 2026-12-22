@@ -26,6 +26,7 @@ jobs:
         run: npm.cmd ci
 
       - name: Build application
+        shell: powershell
         run: npm run build
 
       - name: Deploy to IIS
