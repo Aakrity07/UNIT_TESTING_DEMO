@@ -18,13 +18,20 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # 2. Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24.20.2'
+      # 2. Check installed Node.js and npm
+      - name: Check installed Node.js
+        shell: cmd
+        run: |
+          echo Checking Node.js version...
+          node --version
 
-      # 3. Install development and build dependencies
+          echo Checking npm version...
+          npm --version
+
+          echo Checking Node.js path...
+          where node
+
+      # 3. Install dependencies
       - name: Install dependencies
         shell: cmd
         run: npm ci
@@ -39,19 +46,28 @@ jobs:
         shell: cmd
         run: |
           cd /d "%GITHUB_WORKSPACE%\dist"
+
+          echo Installing production dependencies...
           npm ci --omit=dev
 
-      # 6. Verify deployment files
+      # 6. Verify build output
       - name: Verify build output
         shell: cmd
         run: |
+          echo Checking build files...
+
           if not exist "%GITHUB_WORKSPACE%\dist\server.js" (
-              echo server.js not found!
+              echo ERROR: server.js not found!
+              exit /b 1
+          )
+
+          if not exist "%GITHUB_WORKSPACE%\dist\web.config" (
+              echo ERROR: web.config not found!
               exit /b 1
           )
 
           if not exist "%GITHUB_WORKSPACE%\dist\node_modules\express" (
-              echo Express package not found!
+              echo ERROR: Express package not found!
               exit /b 1
           )
 
@@ -61,17 +77,30 @@ jobs:
       - name: Deploy to IIS
         shell: cmd
         run: |
+          echo Starting IIS deployment...
+
           if not exist "C:\inetpub\NodeExpressDemo" (
-              echo IIS deployment folder not found!
+              echo ERROR: IIS deployment folder not found!
               exit /b 1
           )
 
           robocopy "%GITHUB_WORKSPACE%\dist" "C:\inetpub\NodeExpressDemo" /MIR /R:2 /W:5
 
           if errorlevel 8 (
-              echo Deployment failed!
+              echo ERROR: Deployment failed!
               exit /b 1
           )
 
           echo Deployment completed successfully!
           exit /b 0
+
+      # 8. Deployment completed
+      - name: Deployment summary
+        if: success()
+        shell: cmd
+        run: |
+          echo =================================
+          echo IIS DEPLOYMENT SUCCESSFUL
+          echo =================================
+          echo Deployment Path:
+          echo C:\inetpub\NodeExpressDemo
