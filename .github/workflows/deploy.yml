@@ -13,7 +13,8 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
 
     steps:
-      # 1. Download source code
+
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -21,27 +22,45 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24.20.2'
 
-      # 3. Install dependencies using CMD
+      # 3. Install development and build dependencies
       - name: Install dependencies
         shell: cmd
         run: npm ci
 
-      # 4. Build application using CMD
+      # 4. Build application
       - name: Build application
         shell: cmd
         run: npm run build
 
-      # 5. Deploy to IIS using CMD
-      - name: Deploy to IIS
+      # 5. Install production dependencies inside dist
+      - name: Install production dependencies
         shell: cmd
         run: |
-          if not exist "%GITHUB_WORKSPACE%\dist" (
-              echo Build folder not found!
+          cd /d "%GITHUB_WORKSPACE%\dist"
+          npm ci --omit=dev
+
+      # 6. Verify deployment files
+      - name: Verify build output
+        shell: cmd
+        run: |
+          if not exist "%GITHUB_WORKSPACE%\dist\server.js" (
+              echo server.js not found!
               exit /b 1
           )
 
+          if not exist "%GITHUB_WORKSPACE%\dist\node_modules\express" (
+              echo Express package not found!
+              exit /b 1
+          )
+
+          echo Build verification successful!
+
+      # 7. Deploy to IIS
+      - name: Deploy to IIS
+        shell: cmd
+        run: |
           if not exist "C:\inetpub\NodeExpressDemo" (
               echo IIS deployment folder not found!
               exit /b 1
@@ -55,3 +74,4 @@ jobs:
           )
 
           echo Deployment completed successfully!
+          exit /b 0
