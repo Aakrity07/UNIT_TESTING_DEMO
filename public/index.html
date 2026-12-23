@@ -58,7 +58,7 @@
             }
 
             async function getSum() {
-                const response = await fetch("/api/getSum/10/20");
+                const response = await fetch("/api/getSum/20/20");
                 const data = await response.json();
 
                 document.getElementById("result").innerText =
